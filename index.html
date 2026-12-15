@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pay JmTeknik — QR Ph / GCash</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --primary: #007dfe;
+      --primary-hover: #0066d6;
+      --secondary: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      width: 100%;
+      max-width: 390px;
+      border-radius: 20px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(0, 125, 254, 0.15);
+      color: #60a5fa;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .qr-wrapper {
+      background: #ffffff;
+      padding: 16px;
+      border-radius: 16px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    #qrcode img, #qrcode canvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+
+    .qr-caption {
+      color: #0f172a;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 10px;
+      letter-spacing: 0.4px;
+    }
+
+    .account-box {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .account-info {
+      text-align: left;
+    }
+
+    .account-label {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .account-value {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .copy-btn {
+      background: var(--secondary);
+      color: var(--text);
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-btn:active {
+      transform: scale(0.97);
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: #ffffff;
+    }
+
+    .steps {
+      margin-top: 18px;
+      text-align: left;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 14px;
+    }
+
+    .steps strong {
+      color: var(--text);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--success);
+      color: #052e16;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <span class="badge">QR Ph • ZERO FEE</span>
+    <h1 id="merchantName">JmTeknik</h1>
+    <p class="subtitle">Banaba Center • Scan or Upload QR</p>
+
+    <div class="qr-wrapper">
+      <div id="qrcode"></div>
+      <div class="qr-caption">QR Ph • JmTeknik</div>
+    </div>
+
+    <div class="account-box" id="accountBox">
+      <div class="account-info">
+        <div class="account-label">GCash / Mobile Number</div>
+        <div class="account-value" id="accountNumber">09XXXXXXXXX</div>
+      </div>
+      <button class="copy-btn" onclick="copyNumber()">Copy</button>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" onclick="downloadQR()">
+        ⬇ Download QR Image
+      </button>
+      <a class="btn btn-secondary" href="gcash://" onclick="openGCash(event)">
+        ↗ Open GCash App
+      </a>
+    </div>
+
+    <div class="steps">
+      <strong>Paano magbayad:</strong><br />
+      1. Pindutin ang <strong>Download QR Image</strong> (o i-screenshot).<br />
+      2. Pindutin ang <strong>Open GCash App</strong> (o anumang bank app).<br />
+      3. Piliin ang <strong>QR</strong> &rarr; <strong>Upload QR</strong> at ilagay ang amount.
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Copied!</div>
+
+  <script>
+    // Exact EMV QR Ph payload mo
+    const QR_PAYLOAD = "00020101021127830012com.p2pqrpay0111GXCHPHM2XXX02089996440303152170200000006560417DWQM4TK3JDO7BERPZ5204601653036085802PH5908JmTeknik6013Banaba Center6104123463049022";
+
+    // Palitan ng actual 11-digit mobile number mo (o gawing "" para itago ang box)
+    const ACCOUNT_NUMBER = "09081341547";
+
+    // Setup Account Number Box
+    const accountBox = document.getElementById("accountBox");
+    const accountEl = document.getElementById("accountNumber");
+    if (!ACCOUNT_NUMBER || ACCOUNT_NUMBER === "09081341547") {
+      accountBox.style.display = "none";
+    } else {
+      accountEl.textContent = ACCOUNT_NUMBER;
+    }
+
+    // Generate QR Code
+    new QRCode(document.getElementById("qrcode"), {
+      text: QR_PAYLOAD,
+      width: 220,
+      height: 220,
+      colorDark: "#000000",
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.M
+    });
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2000);
+    }
+
+    function copyNumber() {
+      navigator.clipboard.writeText(ACCOUNT_NUMBER).then(() => {
+        showToast("Number copied!");
+      });
+    }
+
+    // Export QR with clean white padding so GCash/Bank scanners read it reliably
+    function downloadQR() {
+      const qrCanvas = document.querySelector("#qrcode canvas");
+      const qrImg = document.querySelector("#qrcode img");
+      const source = qrCanvas || qrImg;
+
+      if (!source) {
+        showToast("QR not ready yet");
+        return;
+      }
+
+      const padding = 32;
+      const labelHeight = 36;
+      const size = 300;
+      const out = document.createElement("canvas");
+      out.width = size + padding * 2;
+      out.height = size + padding * 2 + labelHeight;
+
+      const ctx = out.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, out.width, out.height);
+      ctx.drawImage(source, padding, padding, size, size);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 18px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("JmTeknik • QR Ph", out.width / 2, size + padding + 24);
+
+      const link = document.createElement("a");
+      link.download = "JmTeknik-QR-Payment.png";
+      link.href = out.toDataURL("image/png");
+      link.click();
+      showToast("QR Image saved!");
+    }
+
+    function openGCash(e) {
+      // Triggers gcash:// scheme on Android/iOS; shows fallback notice if app is not installed
+      setTimeout(() => {
+        showToast("Opening GCash...");
+      }, 300);
+    }
+  </script>
+</body>
+</html>
